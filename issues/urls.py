@@ -1,9 +1,9 @@
 from django.urls import path
 
-from .views import issues_view, reporters_view
+from .views import IssueListCreateAPIView, ReporterListCreateAPIView
 
 
 urlpatterns = [
-    path("reporters/", reporters_view, name="reporters"),
-    path("issues/", issues_view, name="issues"),
+    path("reporters/", ReporterListCreateAPIView.as_view(), name="reporters"),
+    path("issues/", IssueListCreateAPIView.as_view(), name="issues"),
 ]

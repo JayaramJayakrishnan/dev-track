@@ -33,7 +33,6 @@ class IssueListCreateAPIView(APIView):
         try:
             issue_id = get_int_query_param(request, "id")
             status_filter = request.GET.get("status")
-            print(status_filter)
             return Response(get_issues(issue_id, status_filter), status=status.HTTP_200_OK)
         except ServiceError as exc:
             return Response({"error": exc.message}, status=exc.status_code)

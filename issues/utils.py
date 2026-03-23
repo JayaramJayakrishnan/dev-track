@@ -1,5 +1,4 @@
 import json
-from os import read
 from pathlib import Path
 
 from rest_framework import status
@@ -101,6 +100,7 @@ def create_reporter(data):
 
 
 def build_issue(data):
+    # Use the specialized subclass only when the priority changes the message behavior.
     issue_class = Issue
     if data["priority"] == "critical":
         issue_class = CriticalIssue
@@ -158,6 +158,7 @@ def create_issue(data):
     issues.append(issue_data)
     write_json_file(ISSUES_FILE, issues)
 
+    # Keep the stored record clean and add the human-friendly message only to the API response.
     response_data = issue_data.copy()
     response_data["message"] = issue.describe()
     return response_data

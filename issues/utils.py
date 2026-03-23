@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
+from typing import Any
 
 from rest_framework import status
+from rest_framework.request import Request
 
 from .models import CriticalIssue, Issue, LowPriorityIssue, Reporter
 
@@ -9,16 +11,18 @@ from .models import CriticalIssue, Issue, LowPriorityIssue, Reporter
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPORTERS_FILE = BASE_DIR / "reporters.json"
 ISSUES_FILE = BASE_DIR / "issues.json"
+JsonDict = dict[str, Any]
+JsonList = list[JsonDict]
 
 
 class ServiceError(Exception):
-    def __init__(self, message, status_code):
+    def __init__(self, message: str, status_code: int) -> None:
         super().__init__(message)
-        self.message = message
-        self.status_code = status_code
+        self.message: str = message
+        self.status_code: int = status_code
 
 
-def read_json_file(file_path):
+def read_json_file(file_path: Path) -> JsonList:
     if not file_path.exists():
         return []
 
@@ -29,12 +33,12 @@ def read_json_file(file_path):
             return []
 
 
-def write_json_file(file_path, data):
+def write_json_file(file_path: Path, data: JsonList) -> None:
     with open(file_path, "w", encoding="utf-8") as file_handle:
         json.dump(data, file_handle, indent=2)
 
 
-def get_int_query_param(request, key):
+def get_int_query_param(request: Request, key: str) -> int | None:
     value = request.GET.get(key)
     if value is None:
         return None
@@ -45,19 +49,19 @@ def get_int_query_param(request, key):
         raise ServiceError(f"Invalid {key}", status.HTTP_400_BAD_REQUEST) from exc
 
 
-def find_by_id(records, record_id):
+def find_by_id(records: JsonList, record_id: int) -> JsonDict | None:
     for record in records:
         if record.get("id") == record_id:
             return record
     return None
 
 
-def reporter_exists(reporter_id):
+def reporter_exists(reporter_id: int) -> bool:
     reporters = read_json_file(REPORTERS_FILE)
     return find_by_id(reporters, reporter_id) is not None
 
 
-def get_reporters(reporter_id=None):
+def get_reporters(reporter_id: int | None = None) -> JsonDict | JsonList:
     reporters = read_json_file(REPORTERS_FILE)
 
     if reporter_id is not None:
@@ -69,7 +73,7 @@ def get_reporters(reporter_id=None):
     return reporters
 
 
-def create_reporter(data):
+def create_reporter(data: JsonDict) -> JsonDict:
     try:
         reporter = Reporter(
             id=data["id"],
@@ -99,9 +103,9 @@ def create_reporter(data):
     return reporter_data
 
 
-def build_issue(data):
+def build_issue(data: JsonDict) -> Issue:
     # Use the specialized subclass only when the priority changes the message behavior.
-    issue_class = Issue
+    issue_class: type[Issue] = Issue
     if data["priority"] == "critical":
         issue_class = CriticalIssue
     elif data["priority"] == "low":
@@ -117,7 +121,10 @@ def build_issue(data):
     )
 
 
-def get_issues(issue_id=None, status_filter=None):
+def get_issues(
+    issue_id: int | None = None,
+    status_filter: str | None = None,
+) -> JsonDict | JsonList:
     issues = read_json_file(ISSUES_FILE)
 
     if issue_id is not None:
@@ -132,7 +139,7 @@ def get_issues(issue_id=None, status_filter=None):
     return issues
 
 
-def create_issue(data):
+def create_issue(data: JsonDict) -> JsonDict:
     try:
         issue = build_issue(data)
         issue.validate()

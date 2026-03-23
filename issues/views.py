@@ -1,4 +1,5 @@
 from rest_framework import status
+from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -13,14 +14,14 @@ from .utils import (
 
 
 class ReporterListCreateAPIView(APIView):
-    def get(self, request):
+    def get(self, request: Request) -> Response:
         try:
             reporter_id = get_int_query_param(request, "id")
             return Response(get_reporters(reporter_id), status=status.HTTP_200_OK)
         except ServiceError as exc:
             return Response({"error": exc.message}, status=exc.status_code)
 
-    def post(self, request):
+    def post(self, request: Request) -> Response:
         try:
             reporter = create_reporter(request.data)
             return Response(reporter, status=status.HTTP_201_CREATED)
@@ -29,7 +30,7 @@ class ReporterListCreateAPIView(APIView):
 
 
 class IssueListCreateAPIView(APIView):
-    def get(self, request):
+    def get(self, request: Request) -> Response:
         try:
             issue_id = get_int_query_param(request, "id")
             status_filter = request.GET.get("status")
@@ -37,7 +38,7 @@ class IssueListCreateAPIView(APIView):
         except ServiceError as exc:
             return Response({"error": exc.message}, status=exc.status_code)
 
-    def post(self, request):
+    def post(self, request: Request) -> Response:
         try:
             issue = create_issue(request.data)
             return Response(issue, status=status.HTTP_201_CREATED)

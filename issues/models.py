@@ -1,24 +1,25 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
+from typing import Any
 
 
 class BaseEntity(ABC):
     @abstractmethod
-    def validate(self):
+    def validate(self) -> None:
         pass
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, Any]:
         return {key: value for key, value in self.__dict__.items()}
 
 
 class Reporter(BaseEntity):
-    def __init__(self, id, name, email, team):
-        self.id = id
-        self.name = name
-        self.email = email
-        self.team = team
+    def __init__(self, id: int, name: str, email: str, team: str) -> None:
+        self.id: int = id
+        self.name: str = name
+        self.email: str = email
+        self.team: str = team
 
-    def validate(self):
+    def validate(self) -> None:
         if not isinstance(self.id, int):
             raise ValueError("Reporter ID must be an integer")
         if not self.name:
@@ -30,28 +31,28 @@ class Reporter(BaseEntity):
 
 
 class Issue(BaseEntity):
-    ALLOWED_STATUSES = {"open", "in_progress", "resolved", "closed"}
-    ALLOWED_PRIORITIES = {"low", "medium", "high", "critical"}
+    ALLOWED_STATUSES: set[str] = {"open", "in_progress", "resolved", "closed"}
+    ALLOWED_PRIORITIES: set[str] = {"low", "medium", "high", "critical"}
 
     def __init__(
         self,
-        id,
-        title,
-        description,
-        status,
-        priority,
-        reporter_id,
-        created_at=None,
-    ):
-        self.id = id
-        self.title = title
-        self.description = description
-        self.status = status
-        self.priority = priority
-        self.reporter_id = reporter_id
-        self.created_at = created_at or str(datetime.now())
+        id: int,
+        title: str,
+        description: str,
+        status: str,
+        priority: str,
+        reporter_id: int,
+        created_at: str | None = None,
+    ) -> None:
+        self.id: int = id
+        self.title: str = title
+        self.description: str = description
+        self.status: str = status
+        self.priority: str = priority
+        self.reporter_id: int = reporter_id
+        self.created_at: str = created_at or str(datetime.now())
 
-    def validate(self):
+    def validate(self) -> None:
         if not isinstance(self.id, int):
             raise ValueError("Issue ID must be an integer")
         if not isinstance(self.reporter_id, int):
@@ -63,15 +64,15 @@ class Issue(BaseEntity):
         if self.priority not in self.ALLOWED_PRIORITIES:
             raise ValueError("Invalid priority")
 
-    def describe(self):
+    def describe(self) -> str:
         return f"{self.title} [{self.priority}]"
 
 
 class CriticalIssue(Issue):
-    def describe(self):
+    def describe(self) -> str:
         return f"[URGENT] {self.title} - needs immediate attention"
 
 
 class LowPriorityIssue(Issue):
-    def describe(self):
+    def describe(self) -> str:
         return f"{self.title} - low priority, handle when free"
